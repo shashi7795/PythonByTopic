@@ -1,0 +1,47 @@
+name: CI/CD for Feature Branch
+
+on:
+    push:
+        branches:
+            - feature/*    # A wildcard for feature branch names, eg. - feature/your-branch-name
+
+
+jobs:
+    build:
+        runs-on: ubuntu-latest # Virtual machine to run the tasks
+
+        steps:
+            # Checkout current code
+            - name: Checkout code
+              uses: actions/checkout@v3
+
+
+            # Set up the environment (example using Node.js/NPM)
+            - name: Setup Node.js
+              uses: actions/setup-node@v3
+              with:
+                node-version: 16 # Specify Node.js version
+
+            
+            # Install dependencies
+            - name: Install dependencies
+              run: npm istall
+
+            # Run Tes
+            - name: Run tests
+              run: npm test
+
+        
+    deploy:
+           needs: build
+           runs-on: ubuntu-latest
+
+           steps:
+            - name: Checkout code
+              uses: actions/checkout@v3
+
+            - name: Deploy to staging
+              env:
+                DEPLOY_KEY: ${{ secrets.MY_DEPLOYMENT_KEY }}
+              run: |
+                echo "Deploying to staging environment"
